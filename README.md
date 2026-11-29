@@ -1,35 +1,197 @@
-# Gameboy/Game Boy Color for Analogue Pocket
-Ported from the original core developed at https://github.com/MiSTer-devel/Gameboy_MiSTer
+# Game Boy and Game Boy Color core for Analogue Pocket
 
-**groucho fork** of [budude2/openfpga-GBC](https://github.com/budude2/openfpga-GBC), installed as `groucho.GBC` / `groucho.GB`. Changes:
+This core is a fork of [budude2/openfpga-GBC](https://github.com/budude2/openfpga-GBC).
+budude2 ported the core from the [MiSTer Game Boy core](https://github.com/MiSTer-devel/Gameboy_MiSTer).
 
-* **Ultrasonic Filter** (default On): channels a game "mutes" by leaving them at an ultrasonic frequency (e.g. Trade & Battle Card Hero's intro, Final Fantasy Adventure, upstream #31) output their average level instead of aliasing into static.
-* **Color Correction** (default On) replaces the inverted "Original Colors" option: On = GBC LCD look, Off = raw RGB.
-* From [arzacore](https://github.com/arzafran/arzacore): mapper override (Wisdom Tree / Mani161), fast-forward speed, autofire A/B, tearing fix after fast-forward, No Audio Pops on by default, cart power fix for link-cable trading.
+This fork installs as two cores:
 
-Please report any issues encountered to this repo. Issues will be upstreamed as necessary.
+* `groucho.GBC`: Game Boy Color
+* `groucho.GB`: Game Boy
+
+The two cores use the same bitstream.
+Each core has a different platform, menu and BIOS file.
+
+Version: 1.5.0
+
+## Changes in this fork
+
+### 1. Ultrasonic Filter (new)
+
+**Problem.**
+Some games make a sound channel silent with an unusual procedure.
+The game does not stop the channel.
+The game sets the channel to the highest frequency ($7FF).
+These games are examples:
+
+* Trade & Battle Card Hero: static noise during the intro. The intro must be silent.
+* Final Fantasy Adventure: a buzz in silent parts (upstream issue #31).
+
+**Cause.**
+At frequency $7FF, channel 1 makes a 131 kHz tone.
+Channel 3 makes a 65.5 kHz tone.
+On a real Game Boy, these tones are out of the range of human hearing.
+The analog output of the Game Boy removes them.
+In the core, the tones go into the digital output.
+When the core converts the output to 48 kHz, the tones change into audible static.
+
+In Trade & Battle Card Hero, the sound driver (ROM bank $70) starts all four channels at power-on.
+Then it sets channels 1, 2 and 3 to $7FF.
+It also sets the wave channel volume to 100 %.
+The channels stay in this condition for the full intro (approximately 6 seconds).
+
+**Fix.**
+When the tone of a channel is more than approximately 20 kHz, the channel sends its average level to the output.
+The channel does not send the tone.
+After its analog output, a real Game Boy also gives only the average level.
+
+| Channel | The filter operates at |
+|---|---|
+| 1 and 2 (square) | $7FA and higher (21.8 kHz and higher) |
+| 3 (wave) | $7FD and higher (21.8 kHz and higher) |
+| 4 (noise) | No change |
+
+The filter does not change audible sound.
+In a simulation test, audible tones gave identical output with the filter on and off.
+On the Pocket, the intro of Trade & Battle Card Hero is silent with the filter on.
+
+Menu setting: **Ultrasonic Filter**. Default: **On**.
+
+### 2. Color Correction (replaces "Original Colors")
+
+The upstream setting "Original Colors" had a confusing name.
+When you selected it, the core showed the raw RGB colors of the game.
+This fork replaces it with **Color Correction**:
+
+* **On** (default): The colors look like the screen of a real Game Boy Color.
+* **Off**: The core shows the raw RGB colors. These colors are brighter and more saturated.
+
+This setting is only in the GBC core.
+It applies only to games in Game Boy Color mode.
+
+### 3. Changes from arzacore
+
+These changes come from [arzacore](https://github.com/arzafran/arzacore):
+
+* **Mapper Override** (upstream #55): Select the mapper for unlicensed cartridges that the core cannot identify. The options are Auto, Wisdom Tree and Mani161. Use Auto for all other games.
+* **FF Speed** (upstream #13): Select the fast-forward speed. The options are 2x, 4x and Max.
+* **Autofire A** and **Autofire B** (upstream #67): When you hold the button, the core presses and releases it approximately 15 times each second. This applies only to player 1.
+* Screen tear after fast-forward is repaired (upstream #11).
+* **No Audio Pops** is now On by default (upstream #60).
+* The cartridge slot power stays on. This repairs link-cable trade, which version 1.4.0 broke (upstream #89).
+
+### 4. Other changes
+
+* The core names are `groucho.GBC` and `groucho.GB`. Before, they were `budude2.GBC` and `budude2.GB`.
+* The core icon is the same as the icon of `groucho.NES`.
+* The version is 1.5.0.
+* The default value of FF Speed was out of range. Now the default is 4x.
+* The inherited funding link is removed.
+* There is no CI pipeline. Build the core on your computer (refer to "Build the core").
 
 ## Installation
-To install the core, copy the `Assets`, `Cores`, and `Platform` folders over to the root of your SD card. Please note that Finder on macOS automatically _replaces_ folders, rather than merging them like Windows does, so you have to manually merge the folders.
 
-Place the GBC bios in `/Assets/gbc/common` named "gbc_bios.bin", the GB bios in `/Assets/gb/common` named "gb_bios.bin", and the SGB bios in `/Assets/gb/common` named "sgb_boot.bin".
+**CAUTION:** Finder on macOS replaces folders. It does not merge them. If you drag the folders, you can delete files on the SD card. Merge the folders manually.
 
+1. Get the GBC and GB packages. You can also build them (refer to "Build the core").
+2. Copy the `Assets`, `Cores` and `Platforms` folders to the root of the SD card. Merge them with the folders on the SD card.
+3. Put the GBC BIOS in `/Assets/gbc/common`. Use the name `gbc_bios.bin`.
+4. Put the GB BIOS in `/Assets/gb/common`. Use the name `gb_bios.bin`.
+5. Put the SGB BIOS in `/Assets/gb/common`. Use the name `sgb_boot.bin`.
+
+**NOTE:** The cores have new names. If `budude2.GBC` or `budude2.GB` is on the SD card, the Pocket also shows those cores. The menu settings of the groucho cores start at their default values.
 
 ## Usage
-ROMs should be placed in `/Assets/gbc/common`, and `/Assets/gb/common`
+
+1. Put Game Boy Color ROMs in `/Assets/gbc/common`.
+2. Put Game Boy ROMs in `/Assets/gb/common`.
+
+## Menu settings
+
+| Setting | Core | Default | Function |
+|---|---|---|---|
+| Reset core | GBC, GB | - | Resets the core. |
+| Enable GBA | GBC | Off | Runs the game as on a Game Boy Advance. Some games have more content on a GBA. A change resets the core. |
+| Enable SGB | GB | Off | Runs the game in Super Game Boy mode. A change resets the core. |
+| Mapper Override | GBC, GB | Auto | Selects the mapper for unlicensed cartridges. A change resets the core. |
+| Color Correction | GBC | On | On: the colors look like a real Game Boy Color screen. Off: raw RGB colors. |
+| Enable Border | GB | On | Shows the Super Game Boy border. |
+| Custom Palette | GB | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
+| Enable Rumble | GBC, GB | On | Uses the rumble motor for games that support it. |
+| Enable FF | GBC, GB | On | Enables fast-forward. |
+| Enable FF Sound | GBC, GB | Off | Plays sound during fast-forward. |
+| No Audio Pops | GBC, GB | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
+| FF Speed | GBC, GB | 4x | Selects the fast-forward speed: 2x, 4x or Max. |
+| Autofire A | GBC, GB | Off | Repeats button A when you hold it. |
+| Autofire B | GBC, GB | Off | Repeats button B when you hold it. |
+| Ultrasonic Filter | GBC, GB | On | Removes static from channels that a game sets to an ultrasonic frequency. |
+
+## Build the core
+
+You need:
+
+* Docker
+* The Quartus Prime Lite 21.1.1 image `ghcr.io/drizzt/quartus`
+
+On a Mac with Apple silicon, Docker runs this image with x86 emulation.
+A build takes approximately 5 minutes.
+
+**CAUTION:** Do not use the full flow (`quartus_sh --flow compile`) with emulation. The project uses all processors. With emulation, parallel synthesis can stop and not continue. Use the procedure that follows.
+
+1. Go to the root of the repository.
+2. Compile the core:
+
+   ```sh
+   docker run --rm --platform linux/amd64 -v "$PWD:/build" -w /build/src \
+     ghcr.io/drizzt/quartus@sha256:b5b0f0b7af271a0b9e9adc0cad59ff773d8690742a1426500fd71056d2c09787 \
+     bash -c 'set -e
+       quartus_sh -t apf/build_id_gen.tcl
+       quartus_map --parallel=1 ap_core -c ap_core
+       quartus_fit --parallel=4 ap_core -c ap_core
+       quartus_asm ap_core -c ap_core
+       quartus_sta --parallel=4 ap_core -c ap_core'
+   ```
+
+3. Open `src/output_files/ap_core.sta.summary`. Make sure that no slack value is negative.
+4. Reverse the bit order of the bitstream. Write the result to the two cores:
+
+   ```sh
+   python3 -c "
+   rev = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+   data = open('src/output_files/ap_core.rbf', 'rb').read().translate(rev)
+   for p in ('pkg/gbc/Cores/groucho.GBC/gbc.rbf_r', 'pkg/gb/Cores/groucho.GB/gb.rbf_r'):
+       open(p, 'wb').write(data)
+   "
+   ```
+
+5. Quartus changes `src/ap_core.qsf` and `src/apf/build_id.mif`. Do not commit these changes. Discard them:
+
+   ```sh
+   git checkout -- src/ap_core.qsf src/apf/build_id.mif
+   ```
+
+6. The packages are the folders `pkg/gbc` and `pkg/gb`.
 
 ## Features
 
-### Supported
-* Real-Time Clock
-* Fastforward
-* Original Gameboy display modes
-* Super Gameboy Emulation
-* Custom Borders (SGB)
-* Custom Palettes (SGB)
-* Enhance GBA features
-* Save States and Sleep
-* External Cartridges
+* Real-time clock
+* Fast-forward
+* Original Game Boy display modes
+* Super Game Boy
+* Custom borders (SGB)
+* Custom palettes (SGB)
+* GBA enhancement mode
+* Save states and sleep
+* External cartridges
 
-### In Progress
-¯\\_(ツ)_/¯
+## Report a problem
+
+Report problems in the issues of this repository.
+
+## Credits and license
+
+* MiSTer Game Boy core: the MiSTer community
+* Analogue Pocket port: budude2
+* Mapper Override, FF Speed, Autofire, the tear repair and the link-cable repair: arzacore
+* Ultrasonic Filter, Color Correction and this fork: groucho
+
+The license is the GNU General Public License, version 3. Refer to [LICENSE](LICENSE).
