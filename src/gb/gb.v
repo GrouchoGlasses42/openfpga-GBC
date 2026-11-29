@@ -60,6 +60,7 @@ module gb (
 	output [15:0] audio_l,
 	output [15:0] audio_r,
 	input         audio_no_pops,
+	input         ultrasonic_filter,
 
 	// Megaduck?
 	input megaduck,
@@ -420,6 +421,7 @@ gbc_snd audio (
 	
 	.is_gbc        ( isGBC           ),
 	.remove_pops   ( audio_no_pops   ),
+	.ultrasonic_filter ( ultrasonic_filter ),
 
 	.s1_read  		( audio_rd  		),
 	.s1_write 		( audio_wr  		),

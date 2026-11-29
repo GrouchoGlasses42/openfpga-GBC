@@ -516,6 +516,7 @@ logic [1:0] tint;
 logic [1:0] mapper_sel_top; // #55: Wisdom Tree / Mani161 mapper override select
 logic [1:0] ff_speed;       // #2: fast-forward speed: 00=2x, 01=4x (default), 1x=Max
 logic       af_a_en, af_b_en; // #4: autofire A / autofire B enables
+logic       ultrasonic_filter; // replace >20 kHz channel tones with their average level
 
 always_comb begin
   // These settings trigger a reset
@@ -534,6 +535,7 @@ always_comb begin
   ff_speed       = run_settings_s[9:8];  // #2: bits[9:8] select FF speed (0x100=4x default)
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
+  ultrasonic_filter = run_settings_s[12]; // bit[12]: silence ultrasonic "muted" channels (Card Hero, FF Adventure)
 end
 
 mf_pllbase mp1
@@ -1019,6 +1021,7 @@ gb gb
   .audio_l                ( GB_AUDIO_L              ),
   .audio_r                ( GB_AUDIO_R              ),
   .audio_no_pops          ( audio_no_pops           ),
+  .ultrasonic_filter      ( ultrasonic_filter       ),
   
   // interface to the lcd
   .lcd_clkena             ( lcd_clkena              ),
