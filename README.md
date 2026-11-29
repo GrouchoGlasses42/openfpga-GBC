@@ -11,8 +11,6 @@ This fork installs as two cores:
 The two cores use the same bitstream.
 Each core has a different platform, menu and BIOS file.
 
-Version: 1.5.0
-
 ## Changes in this fork
 
 ### 1. Ultrasonic Filter (new)
