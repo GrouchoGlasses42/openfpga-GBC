@@ -79,18 +79,7 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 * **No Audio Pops** is now On by default (upstream #60).
 * The cartridge slot power stays on. This repairs link-cable trade, which version 1.4.0 broke (upstream #89).
 
-### 4. Other changes
-
-* The core names are `groucho.GBC` and `groucho.GB`. Before, they were `budude2.GBC` and `budude2.GB`.
-* The core icon is the same as the icon of `groucho.NES`.
-* The version is 1.5.0.
-* The default value of FF Speed was out of range. Now the default is 4x.
-* The inherited funding link is removed.
-* There is no CI pipeline. Build the core on your computer (refer to "Build the core").
-
 ## Installation
-
-**CAUTION:** Finder on macOS replaces folders. It does not merge them. If you drag the folders, you can delete files on the SD card. Merge the folders manually.
 
 1. Get the GBC and GB packages. You can also build them (refer to "Build the core").
 2. Copy the `Assets`, `Cores` and `Platforms` folders to the root of the SD card. Merge them with the folders on the SD card.
@@ -192,6 +181,6 @@ Report problems in the issues of this repository.
 * MiSTer Game Boy core: the MiSTer community
 * Analogue Pocket port: budude2
 * Mapper Override, FF Speed, Autofire, the tear repair and the link-cable repair: arzacore
-* Ultrasonic Filter, Color Correction and this fork: groucho
+* Ultrasonic Filter and this fork: groucho
 
 The license is the GNU General Public License, version 3. Refer to [LICENSE](LICENSE).
