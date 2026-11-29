@@ -46,15 +46,24 @@
         ]
       },
       {
-        "name": "Original Colors",
-        "id": 1001,
-        "type": "check",
+        "name": "Color Correction",
+        "id": 1013,
+        "type": "list",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
         "mask": "0xFFFFFFFD",
-        "defaultval": "0x00000002",
-        "value": "0x00000002"
+        "defaultval": 0,
+        "options": [
+          {
+            "name": "On",
+            "value": "0x00000000"
+          },
+          {
+            "name": "Off",
+            "value": "0x00000002"
+          }
+        ]
       },
       {
         "name": "Enable Rumble",
@@ -147,15 +156,24 @@
         "value": "0x00000800"
       },
       {
-        "name": "No Ultrasonic Filter",
-        "id": 1012,
-        "type": "check",
+        "name": "Ultrasonic Filter",
+        "id": 1014,
+        "type": "list",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
         "mask": "0xFFFFEFFF",
         "defaultval": 0,
-        "value": "0x00001000"
+        "options": [
+          {
+            "name": "On",
+            "value": "0x00000000"
+          },
+          {
+            "name": "Off",
+            "value": "0x00001000"
+          }
+        ]
       }
     ],
     "messages": []

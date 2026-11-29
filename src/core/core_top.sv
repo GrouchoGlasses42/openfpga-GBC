@@ -526,7 +526,7 @@ always_comb begin
 
   // These settings don't
   rumble_en      = run_settings_s[0];
-  originalcolors = run_settings_s[1];
+  originalcolors = run_settings_s[1];  // 0 = Color Correction On (LCD LUT, default), 1 = raw RGB
   ff_snd_en      = run_settings_s[2];
   ff_en          = run_settings_s[3];
   sgb_border_en  = run_settings_s[4];
@@ -535,7 +535,7 @@ always_comb begin
   ff_speed       = run_settings_s[9:8];  // #2: bits[9:8] select FF speed (0x100=4x default)
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
-  ultrasonic_filter = ~run_settings_s[12]; // bit[12] set = "No Ultrasonic Filter"; clear (default/unsaved) = filter on
+  ultrasonic_filter = ~run_settings_s[12]; // bit[12]: 0 = Ultrasonic Filter On (default/unsaved), 1 = Off
 end
 
 mf_pllbase mp1
