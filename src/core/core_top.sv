@@ -535,7 +535,7 @@ always_comb begin
   ff_speed       = run_settings_s[9:8];  // #2: bits[9:8] select FF speed (0x100=4x default)
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
-  ultrasonic_filter = run_settings_s[12]; // bit[12]: silence ultrasonic "muted" channels (Card Hero, FF Adventure)
+  ultrasonic_filter = ~run_settings_s[12]; // bit[12] set = "No Ultrasonic Filter"; clear (default/unsaved) = filter on
 end
 
 mf_pllbase mp1

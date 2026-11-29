@@ -171,14 +171,14 @@
         "value": "0x00000800"
       },
       {
-        "name": "Ultrasonic Filter",
-        "id": 1011,
+        "name": "No Ultrasonic Filter",
+        "id": 1012,
         "type": "check",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
         "mask": "0xFFFFEFFF",
-        "defaultval": "0x00001000",
+        "defaultval": 0,
         "value": "0x00001000"
       }
     ],
