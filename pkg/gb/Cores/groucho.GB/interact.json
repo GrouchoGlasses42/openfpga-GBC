@@ -132,7 +132,7 @@
         "persist": true,
         "address": "0xF2000000",
         "mask": "0xFFFFFCFF",
-        "defaultval": "0x00000100",
+        "defaultval": 1,
         "options": [
           {
             "name": "2x",
