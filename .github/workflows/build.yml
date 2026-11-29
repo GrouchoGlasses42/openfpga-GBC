@@ -38,7 +38,7 @@ jobs:
           src = open('src/output_files/ap_core.rbf', 'rb').read()
           rev = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
           out = src.translate(rev)
-          for p in ('pkg/gbc/Cores/budude2.GBC/gbc.rbf_r', 'pkg/gb/Cores/budude2.GB/gb.rbf_r'):
+          for p in ('pkg/gbc/Cores/groucho.GBC/gbc.rbf_r', 'pkg/gb/Cores/groucho.GB/gb.rbf_r'):
               open(p, 'wb').write(out)
           PY
           VER="${GITHUB_REF_NAME//\//-}"

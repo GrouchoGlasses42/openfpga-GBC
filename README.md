@@ -1,6 +1,12 @@
 # Gameboy/Game Boy Color for Analogue Pocket
 Ported from the original core developed at https://github.com/MiSTer-devel/Gameboy_MiSTer
 
+**groucho fork** of [budude2/openfpga-GBC](https://github.com/budude2/openfpga-GBC), installed as `groucho.GBC` / `groucho.GB`. Changes:
+
+* **Ultrasonic Filter** (default On): channels a game "mutes" by leaving them at an ultrasonic frequency (e.g. Trade & Battle Card Hero's intro, Final Fantasy Adventure, upstream #31) output their average level instead of aliasing into static.
+* **Color Correction** (default On) replaces the inverted "Original Colors" option: On = GBC LCD look, Off = raw RGB.
+* From [arzacore](https://github.com/arzafran/arzacore): mapper override (Wisdom Tree / Mani161), fast-forward speed, autofire A/B, tearing fix after fast-forward, No Audio Pops on by default, cart power fix for link-cable trading.
+
 Please report any issues encountered to this repo. Issues will be upstreamed as necessary.
 
 ## Installation

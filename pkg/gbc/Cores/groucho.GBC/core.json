@@ -5,10 +5,10 @@
       "platform_ids": ["gbc"],
       "shortname": "GBC",
       "description": "Game Boy Color",
-      "author": "budude2",
-      "url": "https://github.com/budude2/openfpga-GBC",
-      "version": "1.4.0",
-      "date_release": "2026-04-12"
+      "author": "groucho",
+      "url": "https://github.com/GrouchoGlasses42/openfpga-GBC",
+      "version": "1.5.0",
+      "date_release": "2026-11-29"
     },
     "framework": {
       "target_product": "Analogue Pocket",
