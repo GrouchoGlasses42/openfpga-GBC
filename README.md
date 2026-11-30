@@ -8,8 +8,7 @@ This fork installs as two cores:
 * `groucho.GBC`: Game Boy Color
 * `groucho.GB`: Game Boy
 
-The two cores use the same bitstream.
-Each core has a different platform, menu and BIOS file.
+Each core has a different bitstream, platform, menu and BIOS file.
 
 ## Changes in this fork
 
@@ -120,12 +119,13 @@ You need:
 * The Quartus Prime Lite 21.1.1 image `ghcr.io/drizzt/quartus`
 
 On a Mac with Apple silicon, Docker runs this image with x86 emulation.
-A build takes approximately 5 minutes.
+Each core has its own bitstream. Build the GBC core and the GB core separately.
+Each build takes approximately 5 minutes.
 
 **CAUTION:** Do not use the full flow (`quartus_sh --flow compile`) with emulation. The project uses all processors. With emulation, parallel synthesis can stop and not continue. Use the procedure that follows.
 
 1. Go to the root of the repository.
-2. Compile the core:
+2. Compile the GBC core:
 
    ```sh
    docker run --rm --platform linux/amd64 -v "$PWD:/build" -w /build/src \
@@ -139,24 +139,42 @@ A build takes approximately 5 minutes.
    ```
 
 3. Open `src/output_files/ap_core.sta.summary`. Make sure that no slack value is negative.
-4. Reverse the bit order of the bitstream. Write the result to the two cores:
+4. Reverse the bit order of the bitstream. Write the result to the GBC core:
 
    ```sh
    python3 -c "
    rev = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
    data = open('src/output_files/ap_core.rbf', 'rb').read().translate(rev)
-   for p in ('pkg/gbc/Cores/groucho.GBC/gbc.rbf_r', 'pkg/gb/Cores/groucho.GB/gb.rbf_r'):
-       open(p, 'wb').write(data)
+   open('pkg/gbc/Cores/groucho.GBC/gbc.rbf_r', 'wb').write(data)
    "
    ```
 
-5. Quartus changes `src/ap_core.qsf` and `src/apf/build_id.mif`. Do not commit these changes. Discard them:
+5. Compile the GB core. Use the command in step 2, but change the `quartus_map` line to this line:
+
+   ```sh
+   quartus_map --parallel=1 --verilog_macro="isgbc=0" ap_core -c ap_core
+   ```
+
+6. Do step 3 again.
+7. Reverse the bit order of the bitstream. Write the result to the GB core:
+
+   ```sh
+   python3 -c "
+   rev = bytes(int(f'{b:08b}'[::-1], 2) for b in range(256))
+   data = open('src/output_files/ap_core.rbf', 'rb').read().translate(rev)
+   open('pkg/gb/Cores/groucho.GB/gb.rbf_r', 'wb').write(data)
+   "
+   ```
+
+   **CAUTION:** Do not put the GBC bitstream in the GB core. The GB core does not operate with the GBC bitstream.
+
+8. Quartus changes `src/ap_core.qsf` and `src/apf/build_id.mif`. Do not commit these changes. Discard them:
 
    ```sh
    git checkout -- src/ap_core.qsf src/apf/build_id.mif
    ```
 
-6. The packages are the folders `pkg/gbc` and `pkg/gb`.
+9. The packages are the folders `pkg/gbc` and `pkg/gb`.
 
 ## Features
 

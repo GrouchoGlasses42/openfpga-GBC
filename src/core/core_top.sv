@@ -1,6 +1,10 @@
 `default_nettype none
 
+// 1 = GBC core (groucho.GBC), 0 = GB core (groucho.GB). The two cores need
+// separate bitstreams. Build the GB core with: quartus_map --verilog_macro="isgbc=0"
+`ifndef isgbc
 `define isgbc 1
+`endif
 
 module core_top (
 
