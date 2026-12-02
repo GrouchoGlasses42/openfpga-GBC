@@ -521,6 +521,7 @@ logic [1:0] mapper_sel_top; // #55: Wisdom Tree / Mani161 mapper override select
 logic [1:0] ff_speed;       // #2: fast-forward speed: 00=2x, 01=4x (default), 1x=Max
 logic       af_a_en, af_b_en; // #4: autofire A / autofire B enables
 logic       ultrasonic_filter; // replace >20 kHz channel tones with their average level
+logic       margin_en;         // LCD margin: 176x160 frame, 9x scale, blank-LCD border
 
 always_comb begin
   // These settings trigger a reset
@@ -530,7 +531,7 @@ always_comb begin
 
   // These settings don't
   rumble_en      = run_settings_s[0];
-  originalcolors = run_settings_s[1];  // 0 = Color Correction On (LCD LUT, default), 1 = raw RGB
+  originalcolors = ~run_settings_s[1]; // bit[1]: 1 = Color Correction On (LCD LUT, default), 0 = raw RGB
   ff_snd_en      = run_settings_s[2];
   ff_en          = run_settings_s[3];
   sgb_border_en  = run_settings_s[4];
@@ -539,7 +540,8 @@ always_comb begin
   ff_speed       = run_settings_s[9:8];  // #2: bits[9:8] select FF speed (0x100=4x default)
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
-  ultrasonic_filter = ~run_settings_s[12]; // bit[12]: 0 = Ultrasonic Filter On (default/unsaved), 1 = Off
+  ultrasonic_filter = run_settings_s[12]; // bit[12]: 1 = Ultrasonic Filter On (default), 0 = Off
+  margin_en      = run_settings_s[13];   // bit[13]: 1 = Enable Margin
 end
 
 mf_pllbase mp1
@@ -1133,6 +1135,7 @@ lcd lcd
   .sgb_pal_en     ( sgb_pal_en              ),
   .sgb_en         ( sgb_border_en & sgb_en  ),
   .sgb_freeze     ( sgb_lcd_freeze          ),
+  .margin_en      ( margin_en               ),
 
   .clk_vid        ( clk_ram                 ),
   .hs             ( video_hs_gb             ),
@@ -1292,10 +1295,18 @@ assign video_vs           = video_vs_reg;
 wire [7:0] lum;
 assign lum = (21 * video_rgb_reg[23:16] + 72 * video_rgb_reg[15:8] + 7 * video_rgb_reg[7:0]) / 100;
 
+// Scaler slots (video.json): GBC 0 = 160x144, 1 = 176x160 (margin)
+//                            GB  0 = 160x144, 1 = 256x224 (SGB border), 2 = 176x160 (margin)
+localparam [10:0] MARGIN_SLOT = `isgbc ? 11'd1 : 11'd2;
+
 always_comb begin
   if(~video_de_reg) begin
     if(sgb_border_en & sgb_en) begin
       video_rgb[23:13] = 1;
+      video_rgb[12:3]  = 0;
+      video_rgb[2:0]   = 0;
+    end else if(margin_en) begin
+      video_rgb[23:13] = MARGIN_SLOT;
       video_rgb[12:3]  = 0;
       video_rgb[2:0]   = 0;
     end else begin

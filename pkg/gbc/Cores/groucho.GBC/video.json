@@ -9,6 +9,14 @@
                 "aspect_h": 9,
                 "rotation": 0,
                 "mirror": 0
+            },
+            {
+                "width": 176,
+                "height": 160,
+                "aspect_w": 11,
+                "aspect_h": 10,
+                "rotation": 0,
+                "mirror": 0
             }
         ],
         "display_modes": [

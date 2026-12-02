@@ -53,7 +53,28 @@ On the Pocket, the intro of Trade & Battle Card Hero is silent with the filter o
 
 Menu setting: **Ultrasonic Filter**. Default: **On**.
 
-### 2. Color Correction (replaces "Original Colors")
+### 2. Enable Margin (new)
+
+On the original Game Boy and the Game Boy Pocket, the screen has a margin around the image.
+The margin has the same color as the lightest shade of the screen.
+Many games put text at the edge of the image, because the margin gave space around the text.
+At 10x, the image fills the screen of the Pocket, and there is no margin.
+
+When you set **Enable Margin** to On:
+
+* The core adds a border of 8 pixels around the image.
+* The border has the color of a blank pixel: the lightest shade of the palette (white in Game Boy Color mode).
+* The Pocket shows the image at 9x (1440 x 1296) instead of 10x.
+* The border is 72 screen pixels on each side.
+
+Display modes also apply to the border.
+When **Enable Border** (Super Game Boy) is On, the core shows the Super Game Boy border and not the margin.
+
+The idea and the 9x dimensions come from u/blickblocks on r/AnaloguePocket.
+
+Menu setting: **Enable Margin**. Default: **Off**.
+
+### 3. Color Correction (replaces "Original Colors")
 
 The upstream setting "Original Colors" had a confusing name.
 When you selected it, the core showed the raw RGB colors of the game.
@@ -65,7 +86,7 @@ This fork replaces it with **Color Correction**:
 This setting is only in the GBC core.
 It applies only to games in Game Boy Color mode.
 
-### 3. Changes from arzacore
+### 4. Changes from arzacore
 
 These changes come from [arzacore](https://github.com/arzafran/arzacore):
 
@@ -100,6 +121,7 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 | Enable SGB | GB | Off | Runs the game in Super Game Boy mode. A change resets the core. |
 | Mapper Override | GBC, GB | Auto | Selects the mapper for unlicensed cartridges. A change resets the core. |
 | Color Correction | GBC | On | On: the colors look like a real Game Boy Color screen. Off: raw RGB colors. |
+| Enable Margin | GBC, GB | Off | Adds a margin in the lightest shade around the image. The image is 9x instead of 10x. |
 | Enable Border | GB | On | Shows the Super Game Boy border. |
 | Custom Palette | GB | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
 | Enable Rumble | GBC, GB | On | Uses the rumble motor for games that support it. |
@@ -197,6 +219,7 @@ Report problems in the issues of this repository.
 * MiSTer Game Boy core: the MiSTer community
 * Analogue Pocket port: budude2
 * Mapper Override, FF Speed, Autofire, the tear repair and the link-cable repair: arzacore
-* Ultrasonic Filter and this fork: groucho
+* Enable Margin idea: u/blickblocks
+* Ultrasonic Filter, Enable Margin and this fork: groucho
 
 The license is the GNU General Public License, version 3. Refer to [LICENSE](LICENSE).

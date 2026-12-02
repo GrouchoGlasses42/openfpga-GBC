@@ -81,6 +81,17 @@
         ]
       },
       {
+        "name": "Enable Margin",
+        "id": 1017,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFDFFF",
+        "defaultval": 0,
+        "value": "0x00002000"
+      },
+      {
         "name": "Enable Rumble",
         "id": 1003,
         "type": "check",
@@ -172,23 +183,14 @@
       },
       {
         "name": "Ultrasonic Filter",
-        "id": 1014,
-        "type": "list",
+        "id": 1016,
+        "type": "check",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
         "mask": "0xFFFFEFFF",
-        "defaultval": 0,
-        "options": [
-          {
-            "name": "On",
-            "value": "0x00000000"
-          },
-          {
-            "name": "Off",
-            "value": "0x00001000"
-          }
-        ]
+        "defaultval": "0x00001000",
+        "value": "0x00001000"
       }
     ],
     "messages": []

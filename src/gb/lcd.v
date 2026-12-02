@@ -27,6 +27,10 @@ module lcd
 	input        sgb_en,
 	input        sgb_freeze,
 
+	// LCD margin: a blank-LCD border of M_BORDER pixels around the 160x144 image.
+	// The frame becomes 176x160, which the Pocket scales by 9x (1584x1440).
+	input        margin_en,
+
 	input        tint,
 	input        inv,
 	input        originalcolors,
@@ -142,6 +146,7 @@ parameter HTOTAL_W = H+HFP_W+HS_W+HBP_W;
 parameter H_BORDER = 9'd48;
 parameter V_BORDER = 9'd40;
 parameter H_START  = 9'd9+H_BORDER;
+parameter M_BORDER = 9'd8;
 
 parameter V        = 144; // height of visible area
 parameter VS_START = 37;  // start of vsync
@@ -173,7 +178,7 @@ reg [14:0] vbuffer_outptr;
 //reg vbuffer_out_bank;
 reg [1:0] shadow_buf[160];
 
-reg hb, vb, gb_hb, gb_vb, wait_vbl;
+reg hb, vb, gb_hb, gb_vb, mhb, mvb, wait_vbl;
 always @(posedge clk_vid) begin
 	reg [14:0] inptr,inptr1,inptr2;
 	reg old_lcd_off;
@@ -208,6 +213,12 @@ always @(posedge clk_vid) begin
 
 		if(v_cnt == VSTART-V_BORDER)            vb <= 0;
 		if(v_cnt == VSTART+V_BORDER+V-VTOTAL)   vb <= 1;
+
+		// Margin area (game area + M_BORDER on each side)
+		if(h_cnt == H_START-M_BORDER)      mhb <= 0;
+		if(h_cnt == H_START+H+M_BORDER)    mhb <= 1;
+		if(v_cnt == VSTART-M_BORDER)       mvb <= 0;
+		if(v_cnt == VSTART+V+M_BORDER)     mvb <= 1;
 	end
 
 	if(ce_pix) begin
@@ -267,10 +278,18 @@ always @(posedge clk_vid) begin
 		shadow_buf[shptr] <= 2'd0;
 end
 
-// Current pixel_reg latched at ce_pix_n so it is ready at ce_pix
+// Current pixel_reg latched at ce_pix_n so it is ready at ce_pix.
+// In margin mode, pixels outside the game area are a blank LCD pixel: the
+// lightest shade (shade 0 in DMG mode, RGB white in GBC/SGB colour mode). It
+// goes through the normal colour path, so the palette and Color Correction apply.
+// The h/v test matches the gb_hb/gb_vb values that this ce_pix_n produces.
+wire game_area_next = (h_cnt >= H_START) && (h_cnt < H_START+H) &&
+                      (v_cnt >= VSTART)  && (v_cnt < VSTART+V);
+wire [14:0] blank_pixel = (isGBC | sgb_pal_en) ? 15'h7FFF : 15'h0000;
+
 reg [14:0] pixel_out;
 always@(posedge clk_vid) begin
-	if (ce_pix_n) pixel_out <= pixel_reg;
+	if (ce_pix_n) pixel_out <= (margin_en & ~sgb_en & ~game_area_next) ? blank_pixel : pixel_reg;
 end
 
 wire [1:0] pixel = (pixel_out[1:0] ^ {inv,inv}); //invert gb only
@@ -362,8 +381,8 @@ always@(posedge clk_vid) begin
 
 	if (ce_pix) begin
 		// visible area?
-		hbl_l <= sgb_en ? hb : gb_hb;
-		vbl_l <= sgb_en ? vb : gb_vb;
+		hbl_l <= sgb_en ? hb : margin_en ? mhb : gb_hb;
+		vbl_l <= sgb_en ? vb : margin_en ? mvb : gb_vb;
 		hbl <= hbl_l;
 		vbl <= vbl_l;
 
