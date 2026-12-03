@@ -7,8 +7,8 @@
       "description": "Game Boy",
       "author": "groucho",
       "url": "https://github.com/GrouchoGlasses42/openfpga-GBC",
-      "version": "1.6.0",
-      "date_release": "2026-12-02"
+      "version": "1.6.1",
+      "date_release": "2026-12-03"
     },
     "framework": {
       "target_product": "Analogue Pocket",

@@ -92,7 +92,7 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 
 * **Mapper Override** (upstream #55): Select the mapper for unlicensed cartridges that the core cannot identify. The options are Auto, Wisdom Tree and Mani161. Use Auto for all other games.
 * **FF Speed** (upstream #13): Select the fast-forward speed. The options are 2x, 4x and Max.
-* **Autofire A** and **Autofire B** (upstream #67): When you hold the button, the core presses and releases it approximately 15 times each second. This applies only to player 1.
+* **Autofire** (upstream #67): Select Off, A, B or A + B. When you hold a selected button, the core presses and releases it approximately 15 times each second. This applies only to player 1.
 * Screen tear after fast-forward is repaired (upstream #11).
 * **No Audio Pops** is now On by default (upstream #60).
 * The cartridge slot power stays on. This repairs link-cable trade, which version 1.4.0 broke (upstream #89).
@@ -129,8 +129,7 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 | Enable FF Sound | GBC, GB | Off | Plays sound during fast-forward. |
 | No Audio Pops | GBC, GB | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
 | FF Speed | GBC, GB | 4x | Selects the fast-forward speed: 2x, 4x or Max. |
-| Autofire A | GBC, GB | Off | Repeats button A when you hold it. |
-| Autofire B | GBC, GB | Off | Repeats button B when you hold it. |
+| Autofire | GBC, GB | Off | Repeats the selected buttons when you hold them: Off, A, B or A + B. |
 | Ultrasonic Filter | GBC, GB | On | Removes static from channels that a game sets to an ultrasonic frequency. |
 
 ## Build the core
