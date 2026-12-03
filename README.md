@@ -62,9 +62,9 @@ At 10x, the image fills the screen of the Pocket, and there is no margin.
 
 When you set **Margin** to White, Grey or Black:
 
-* The core adds a border of 8 pixels around the image.
-* The Pocket shows the image at 9x (1440 x 1296) instead of 10x.
-* The border is 72 screen pixels on each side.
+* The core adds a border around the image: 20 pixels on the left and right, and 18 pixels on the top and bottom.
+* The Pocket shows the image at 8x (1280 x 1152) instead of 10x.
+* The image and the border fill the full screen (1600 x 1440).
 
 The border color comes from the palette:
 
@@ -79,7 +79,9 @@ On a real Game Boy Color, the margin is dark. Use Black to get a similar look.
 Display modes also apply to the border.
 When **Enable Border** (Super Game Boy) is On, the core shows the Super Game Boy border and not the margin.
 
-The idea and the 9x dimensions come from u/blickblocks on r/AnaloguePocket.
+The margin uses 8x and not 9x. At 9x, the image does not fill the screen. Some display modes (for example, the DMG modes) then show a vertical line in the middle of the screen. At 8x, the image fills the screen and the display modes show correctly.
+
+The idea comes from u/blickblocks on r/AnaloguePocket.
 
 Menu setting: **Margin**. Default: **Off**.
 
@@ -146,7 +148,7 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 | Enable SGB | GB | Off | Runs the game in Super Game Boy mode. A change resets the core. |
 | Mapper Override | GBC, GB | Auto | Selects the mapper for unlicensed cartridges. A change resets the core. |
 | Color Correction | GBC | On | On: the colors look like a real Game Boy Color screen. Off: raw RGB colors. |
-| Margin | GBC, GB | Off | Adds a margin around the image: Off, White, Grey or Black. The image is 9x instead of 10x. |
+| Margin | GBC, GB | Off | Adds a margin around the image: Off, White, Grey or Black. The image is 8x instead of 10x. |
 | Enable Border | GB | On | Shows the Super Game Boy border. |
 | Custom Palette | GB | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
 | Enable Rumble | GBC, GB | On | Uses the rumble motor for games that support it. |

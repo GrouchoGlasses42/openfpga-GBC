@@ -27,8 +27,8 @@ module lcd
 	input        sgb_en,
 	input        sgb_freeze,
 
-	// LCD margin: a border of M_BORDER pixels around the 160x144 image.
-	// The frame becomes 176x160, which the Pocket scales by 9x (1584x1440).
+	// LCD margin: a border of M_BORDER_H/M_BORDER_V pixels around the 160x144
+	// image. The frame becomes 200x180, which the Pocket scales by 8x (1600x1440).
 	// margin_mode: 0 = off, 1 = white, 2 = grey, 3 = black
 	input  [1:0] margin_mode,
 
@@ -151,12 +151,14 @@ parameter HTOTAL_W = H+HFP_W+HS_W+HBP_W;
 parameter H_BORDER = 9'd48;
 parameter V_BORDER = 9'd40;
 parameter H_START  = 9'd9+H_BORDER;
-parameter M_BORDER = 9'd8;
+parameter M_BORDER_H = 9'd20;
+parameter M_BORDER_V = 9'd18;
 
 parameter V        = 144; // height of visible area
 parameter VS_START = 37;  // start of vsync
 parameter VSTART   = 105; // start of active video
 parameter VTOTAL   = 264;
+localparam [8:0] MV_END = (VSTART+V+M_BORDER_V >= VTOTAL) ? VSTART+V+M_BORDER_V-VTOTAL : VSTART+V+M_BORDER_V;
 
 wire [8:0] h_total  = analog_wide ? HTOTAL_W : HTOTAL;
 wire [8:0] hs_start = analog_wide ? (H_START+H+HFP_W)      : (H_START+H+HFP);
@@ -219,11 +221,12 @@ always @(posedge clk_vid) begin
 		if(v_cnt == VSTART-V_BORDER)            vb <= 0;
 		if(v_cnt == VSTART+V_BORDER+V-VTOTAL)   vb <= 1;
 
-		// Margin area (game area + M_BORDER on each side)
-		if(h_cnt == H_START-M_BORDER)      mhb <= 0;
-		if(h_cnt == H_START+H+M_BORDER)    mhb <= 1;
-		if(v_cnt == VSTART-M_BORDER)       mvb <= 0;
-		if(v_cnt == VSTART+V+M_BORDER)     mvb <= 1;
+		// Margin area (game area + the margin on each side). The bottom of the
+		// margin goes past VTOTAL and wraps, as the SGB border does.
+		if(h_cnt == H_START-M_BORDER_H)    mhb <= 0;
+		if(h_cnt == H_START+H+M_BORDER_H)  mhb <= 1;
+		if(v_cnt == VSTART-M_BORDER_V)     mvb <= 0;
+		if(v_cnt == MV_END)                mvb <= 1;
 	end
 
 	if(ce_pix) begin

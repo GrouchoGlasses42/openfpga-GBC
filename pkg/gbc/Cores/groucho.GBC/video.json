@@ -11,10 +11,10 @@
                 "mirror": 0
             },
             {
-                "width": 176,
-                "height": 160,
-                "aspect_w": 11,
-                "aspect_h": 10,
+                "width": 200,
+                "height": 180,
+                "aspect_w": 10,
+                "aspect_h": 9,
                 "rotation": 0,
                 "mirror": 0
             }

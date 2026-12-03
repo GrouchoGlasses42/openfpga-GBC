@@ -7,7 +7,7 @@
       "description": "Game Boy Color",
       "author": "groucho",
       "url": "https://github.com/GrouchoGlasses42/openfpga-GBC",
-      "version": "1.6.1",
+      "version": "1.6.2",
       "date_release": "2026-12-03"
     },
     "framework": {

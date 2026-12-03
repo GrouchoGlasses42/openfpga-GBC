@@ -521,7 +521,7 @@ logic [1:0] mapper_sel_top; // #55: Wisdom Tree / Mani161 mapper override select
 logic [1:0] ff_speed;       // #2: fast-forward speed: 00=2x, 01=4x (default), 1x=Max
 logic       af_a_en, af_b_en; // #4: autofire A / autofire B enables
 logic       ultrasonic_filter; // replace >20 kHz channel tones with their average level
-logic [1:0] margin_mode;       // LCD margin: 176x160 frame, 9x scale. 0 off, 1 white, 2 grey, 3 black
+logic [1:0] margin_mode;       // LCD margin: 200x180 frame, 8x scale. 0 off, 1 white, 2 grey, 3 black
 
 always_comb begin
   // These settings trigger a reset
@@ -1296,8 +1296,8 @@ assign video_vs           = video_vs_reg;
 wire [7:0] lum;
 assign lum = (21 * video_rgb_reg[23:16] + 72 * video_rgb_reg[15:8] + 7 * video_rgb_reg[7:0]) / 100;
 
-// Scaler slots (video.json): GBC 0 = 160x144, 1 = 176x160 (margin)
-//                            GB  0 = 160x144, 1 = 256x224 (SGB border), 2 = 176x160 (margin)
+// Scaler slots (video.json): GBC 0 = 160x144, 1 = 200x180 (margin)
+//                            GB  0 = 160x144, 1 = 256x224 (SGB border), 2 = 200x180 (margin)
 localparam [10:0] MARGIN_SLOT = `isgbc ? 11'd1 : 11'd2;
 
 always_comb begin
