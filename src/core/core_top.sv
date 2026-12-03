@@ -521,7 +521,7 @@ logic [1:0] mapper_sel_top; // #55: Wisdom Tree / Mani161 mapper override select
 logic [1:0] ff_speed;       // #2: fast-forward speed: 00=2x, 01=4x (default), 1x=Max
 logic       af_a_en, af_b_en; // #4: autofire A / autofire B enables
 logic       ultrasonic_filter; // replace >20 kHz channel tones with their average level
-logic       margin_en;         // LCD margin: 176x160 frame, 9x scale, blank-LCD border
+logic [1:0] margin_mode;       // LCD margin: 176x160 frame, 9x scale. 0 off, 1 white, 2 grey, 3 black
 
 always_comb begin
   // These settings trigger a reset
@@ -541,7 +541,7 @@ always_comb begin
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
   ultrasonic_filter = run_settings_s[12]; // bit[12]: 1 = Ultrasonic Filter On (default), 0 = Off
-  margin_en      = run_settings_s[13];   // bit[13]: 1 = Enable Margin
+  margin_mode    = run_settings_s[14:13]; // bits[14:13]: Margin 0 = Off, 1 = White, 2 = Grey, 3 = Black
 end
 
 mf_pllbase mp1
@@ -1135,7 +1135,8 @@ lcd lcd
   .sgb_pal_en     ( sgb_pal_en              ),
   .sgb_en         ( sgb_border_en & sgb_en  ),
   .sgb_freeze     ( sgb_lcd_freeze          ),
-  .margin_en      ( margin_en               ),
+  .margin_mode    ( margin_mode             ),
+  .ff_on          ( ff_on                   ),
 
   .clk_vid        ( clk_ram                 ),
   .hs             ( video_hs_gb             ),
@@ -1305,7 +1306,7 @@ always_comb begin
       video_rgb[23:13] = 1;
       video_rgb[12:3]  = 0;
       video_rgb[2:0]   = 0;
-    end else if(margin_en) begin
+    end else if(|margin_mode) begin
       video_rgb[23:13] = MARGIN_SLOT;
       video_rgb[12:3]  = 0;
       video_rgb[2:0]   = 0;

@@ -27,9 +27,14 @@ module lcd
 	input        sgb_en,
 	input        sgb_freeze,
 
-	// LCD margin: a blank-LCD border of M_BORDER pixels around the 160x144 image.
+	// LCD margin: a border of M_BORDER pixels around the 160x144 image.
 	// The frame becomes 176x160, which the Pocket scales by 9x (1584x1440).
-	input        margin_en,
+	// margin_mode: 0 = off, 1 = white, 2 = grey, 3 = black
+	input  [1:0] margin_mode,
+
+	// Fast-forward active: do not force a re-alignment of the output while the
+	// Game Boy runs faster than the output (it can not stay aligned anyway).
+	input        ff_on,
 
 	input        tint,
 	input        inv,
@@ -248,6 +253,16 @@ always @(posedge clk_vid) begin
 	// Lcd turned on. Wait in vblank for output reset.
 	if (~old_on & on & ~vb) wait_vbl <= 1'b1; // lcd enabled
 
+	// The output reads the same buffer that the Game Boy writes. This is safe
+	// only when the output frame starts with the Game Boy frame (v_cnt = 0).
+	// After fast-forward, a pause or a save state load, the two frames can stay
+	// out of alignment, which shows a tear line until the LCD is turned off/on.
+	// When a Game Boy frame starts and the output is not aligned, wait in the
+	// output vblank for the next Game Boy frame start (same as when the LCD is
+	// turned on). Small offsets are safe and are kept.
+	if (old_lcd_off & ~lcd_off & on & ~vb & ~ff_on & ~(v_cnt < 9'd2 || v_cnt >= VTOTAL-8))
+		wait_vbl <= 1'b1;
+
 	if (old_lcd_off & ~lcd_off & vb) begin // lcd enabled or out of vblank
 		wait_vbl <= 0;
 		h_cnt <= 0;
@@ -279,13 +294,20 @@ always @(posedge clk_vid) begin
 end
 
 // Current pixel_reg latched at ce_pix_n so it is ready at ce_pix.
-// In margin mode, pixels outside the game area are a blank LCD pixel: the
-// lightest shade (shade 0 in DMG mode, RGB white in GBC/SGB colour mode). It
-// goes through the normal colour path, so the palette and Color Correction apply.
+// In margin mode, pixels outside the game area get the margin color:
+//   white: lightest shade (DMG shade 0, RGB 31/31/31 in GBC/SGB colour mode)
+//   grey:  light grey     (DMG shade 1, RGB 21/21/21 = 173 raw, same as DMG grey)
+//   black: darkest shade  (DMG shade 3, RGB 0/0/0)
+// It goes through the normal colour path, so the palette and Color Correction apply.
 // The h/v test matches the gb_hb/gb_vb values that this ce_pix_n produces.
+wire margin_en = |margin_mode;
 wire game_area_next = (h_cnt >= H_START) && (h_cnt < H_START+H) &&
                       (v_cnt >= VSTART)  && (v_cnt < VSTART+V);
-wire [14:0] blank_pixel = (isGBC | sgb_pal_en) ? 15'h7FFF : 15'h0000;
+wire color_mode = isGBC | sgb_pal_en;
+wire [14:0] blank_pixel =
+	(margin_mode == 2'd3) ? (color_mode ? 15'h0000 : 15'h0003) :
+	(margin_mode == 2'd2) ? (color_mode ? 15'h56B5 : 15'h0001) :
+	                        (color_mode ? 15'h7FFF : 15'h0000);
 
 reg [14:0] pixel_out;
 always@(posedge clk_vid) begin
