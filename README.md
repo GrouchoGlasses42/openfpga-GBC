@@ -85,19 +85,7 @@ The idea comes from u/blickblocks on r/AnaloguePocket.
 
 Menu setting: **Margin**. Default: **Off**.
 
-### 3. Color Correction (replaces "Original Colors")
-
-The upstream setting "Original Colors" had a confusing name.
-When you selected it, the core showed the raw RGB colors of the game.
-This fork replaces it with **Color Correction**:
-
-* **On** (default): The colors look like the screen of a real Game Boy Color.
-* **Off**: The core shows the raw RGB colors. These colors are brighter and more saturated.
-
-This setting is only in the GBC core.
-It applies only to games in Game Boy Color mode.
-
-### 4. Tear repair after fast-forward
+### 3. Tear repair after fast-forward
 
 **Problem.**
 After fast-forward, a tear line can stay on the screen. The tear line goes away only when the game turns the LCD off and on (for example, at a change of room).
@@ -113,7 +101,7 @@ If it is not aligned, the output waits in its blank lines until the next Game Bo
 The tear goes away in one or two frames. You can see one repeated frame.
 During fast-forward, the core does not do this check.
 
-### 5. Changes from arzacore
+### 4. Changes from arzacore
 
 These changes come from [arzacore](https://github.com/arzafran/arzacore):
 
@@ -123,6 +111,8 @@ These changes come from [arzacore](https://github.com/arzafran/arzacore):
 * Screen tear after fast-forward is repaired (upstream #11).
 * **No Audio Pops** is now On by default (upstream #60).
 * The cartridge slot power stays on. This repairs link-cable trade, which version 1.4.0 broke (upstream #89).
+
+This fork also renames the GBC setting "Original Colors" to **Color Correction**. On (default) is the processed color, and Off is the raw RGB color.
 
 ## Installation
 
