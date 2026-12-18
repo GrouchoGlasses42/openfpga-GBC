@@ -63,7 +63,7 @@
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
-        "mask": "0xFFFF9FFF",
+        "mask": "0xFFFF1FFF",
         "defaultval": 0,
         "options": [
           {
@@ -81,6 +81,14 @@
           {
             "name": "Black",
             "value": "0x6000"
+          },
+          {
+            "name": "White + Grey",
+            "value": "0xC000"
+          },
+          {
+            "name": "White + Black",
+            "value": "0xE000"
           }
         ]
       },

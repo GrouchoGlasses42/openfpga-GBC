@@ -29,8 +29,9 @@ module lcd
 
 	// LCD margin: a border of M_BORDER_H/M_BORDER_V pixels around the 160x144
 	// image. The frame becomes 200x180, which the Pocket scales by 8x (1600x1440).
-	// margin_mode: 0 = off, 1 = white, 2 = grey, 3 = black
-	input  [1:0] margin_mode,
+	// margin_mode[1:0]: 0 = off, 1 = white, 2 = grey, 3 = black
+	// margin_mode[2]:   the 1-pixel ring next to the game image stays white
+	input  [2:0] margin_mode,
 
 	// Fast-forward active: do not force a re-alignment of the output while the
 	// Game Boy runs faster than the output (it can not stay aligned anyway).
@@ -303,14 +304,19 @@ end
 //   black: darkest shade  (DMG shade 3, RGB 0/0/0)
 // It goes through the normal colour path, so the palette and Color Correction apply.
 // The h/v test matches the gb_hb/gb_vb values that this ce_pix_n produces.
-wire margin_en = |margin_mode;
+wire margin_en = |margin_mode[1:0];
 wire game_area_next = (h_cnt >= H_START) && (h_cnt < H_START+H) &&
                       (v_cnt >= VSTART)  && (v_cnt < VSTART+V);
+// The ring of pixels that touches the game image (White + Grey / White + Black)
+wire ring_next = margin_mode[2] &&
+                 (h_cnt >= H_START-1) && (h_cnt <= H_START+H) &&
+                 (v_cnt >= VSTART-1)  && (v_cnt <= VSTART+V);
+wire [1:0] margin_color = ring_next ? 2'd1 : margin_mode[1:0];
 wire color_mode = isGBC | sgb_pal_en;
 wire [14:0] blank_pixel =
-	(margin_mode == 2'd3) ? (color_mode ? 15'h0000 : 15'h0003) :
-	(margin_mode == 2'd2) ? (color_mode ? 15'h56B5 : 15'h0001) :
-	                        (color_mode ? 15'h7FFF : 15'h0000);
+	(margin_color == 2'd3) ? (color_mode ? 15'h0000 : 15'h0003) :
+	(margin_color == 2'd2) ? (color_mode ? 15'h56B5 : 15'h0001) :
+	                         (color_mode ? 15'h7FFF : 15'h0000);
 
 reg [14:0] pixel_out;
 always@(posedge clk_vid) begin

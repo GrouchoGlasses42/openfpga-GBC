@@ -3,12 +3,13 @@
 This core is a fork of [budude2/openfpga-GBC](https://github.com/budude2/openfpga-GBC).
 budude2 ported the core from the [MiSTer Game Boy core](https://github.com/MiSTer-devel/Gameboy_MiSTer).
 
-This fork installs as two cores:
+This fork has three cores. Install one or more of them:
 
 * `groucho.GBC`: Game Boy Color
 * `groucho.GB`: Game Boy
+* `groucho.GBGBC`: Game Boy and Game Boy Color in one core
 
-Each core has a different bitstream, platform, menu and BIOS file.
+Each core has a different bitstream, menu and BIOS files.
 
 ## Changes in this fork
 
@@ -60,7 +61,7 @@ The margin has the same color as the lightest shade of the screen.
 Many games put text at the edge of the image, because the margin gave space around the text.
 At 10x, the image fills the screen of the Pocket, and there is no margin.
 
-When you set **Margin** to White, Grey or Black:
+When you set **Margin** to an option other than Off:
 
 * The core adds a border around the image: 20 pixels on the left and right, and 18 pixels on the top and bottom.
 * The Pocket shows the image at 8x (1280 x 1152) instead of 10x.
@@ -73,6 +74,8 @@ The border color comes from the palette:
 | White | Lightest shade (as on a real Game Boy) | White |
 | Grey | Light grey shade | Grey |
 | Black | Darkest shade | Black |
+| White + Grey | Grey, with a white line of 1 pixel next to the image | Grey, with a white line |
+| White + Black | Black, with a white line of 1 pixel next to the image | Black, with a white line |
 
 On a real Game Boy Color, the margin is dark. Use Black to get a similar look.
 
@@ -101,7 +104,37 @@ If it is not aligned, the output waits in its blank lines until the next Game Bo
 The tear goes away in one or two frames. You can see one repeated frame.
 During fast-forward, the core does not do this check.
 
-### 4. Changes from arzacore
+### 4. Game Boy and Game Boy Color in one core (new)
+
+The `groucho.GBGBC` core runs Game Boy and Game Boy Color games in one core, as budude2's core did before version 1.4.0.
+The idea and the method come from [OngoGablogian/openfpga-GBC](https://github.com/OngoGablogian/openfpga-GBC).
+
+The **System** setting selects the hardware. A change resets the core.
+
+| Option | Game Boy games | Game Boy Color games |
+|---|---|---|
+| Auto (default) | Game Boy | Game Boy Color |
+| Auto + SGB | Super Game Boy | Game Boy Color |
+| Auto + GBA | Game Boy | Game Boy Advance |
+| Auto + SGB + GBA | Super Game Boy | Game Boy Advance |
+| Game Boy | Game Boy | Game Boy (only for games that also operate on a Game Boy) |
+| Super Game Boy | Super Game Boy | Super Game Boy (only for games that also operate on a Game Boy) |
+| Game Boy Color | Game Boy Color | Game Boy Color |
+| Game Boy Advance | Game Boy Advance | Game Boy Advance |
+
+Auto reads the Game Boy Color flag in the header of the game.
+Some games operate on both systems. Auto runs these games on the Game Boy Color hardware. To play such a game on the Game Boy hardware, set **System** to Game Boy or Super Game Boy.
+With a cartridge in the cartridge adapter, Auto uses the Game Boy Color hardware. This hardware plays Game Boy and Game Boy Color cartridges.
+
+The Pocket shows a maximum of 13 menu entries for this core. For this reason, the menu of this core is different:
+
+* **System** replaces **Enable SGB** and **Enable GBA**.
+* **Fast Forward** (Off, 2x, 4x or Max) replaces **Enable FF** and **FF Speed**.
+
+The core has all the settings of the GB core and the GBC core.
+All its files are in `/Assets/gb/common`: the Game Boy and Game Boy Color games and the three BIOS files. Its saves are in `/Saves/gb/common`.
+
+### 5. Changes from arzacore
 
 These changes come from [arzacore](https://github.com/arzafran/arzacore):
 
@@ -116,11 +149,17 @@ This fork also renames the GBC setting "Original Colors" to **Color Correction**
 
 ## Installation
 
-1. Get the GBC and GB packages. You can also build them (refer to "Build the core").
+1. Get the packages of the cores that you want: GBC, GB, GBGBC or more than one. You can also build them (refer to "Build the core").
 2. Copy the `Assets`, `Cores` and `Platforms` folders to the root of the SD card. Merge them with the folders on the SD card.
-3. Put the GBC BIOS in `/Assets/gbc/common`. Use the name `gbc_bios.bin`.
-4. Put the GB BIOS in `/Assets/gb/common`. Use the name `gb_bios.bin`.
-5. Put the SGB BIOS in `/Assets/gb/common`. Use the name `sgb_boot.bin`.
+3. Put the BIOS files in place:
+
+| Core | Folder | BIOS files |
+|---|---|---|
+| GBC | `/Assets/gbc/common` | `gbc_bios.bin` |
+| GB | `/Assets/gb/common` | `gb_bios.bin` and `sgb_boot.bin` |
+| GBGBC | `/Assets/gb/common` | `gbc_bios.bin`, `gb_bios.bin` and `sgb_boot.bin` |
+
+All the BIOS files of a core are necessary. If a BIOS file is missing, the Pocket does not start the core.
 
 **NOTE:** The cores have new names. If `budude2.GBC` or `budude2.GB` is on the SD card, the Pocket also shows those cores. The menu settings of the groucho cores start at their default values.
 
@@ -128,26 +167,29 @@ This fork also renames the GBC setting "Original Colors" to **Color Correction**
 
 1. Put Game Boy Color ROMs in `/Assets/gbc/common`.
 2. Put Game Boy ROMs in `/Assets/gb/common`.
+3. For the GBGBC core, put Game Boy and Game Boy Color ROMs in `/Assets/gb/common`.
 
 ## Menu settings
 
 | Setting | Core | Default | Function |
 |---|---|---|---|
-| Reset core | GBC, GB | - | Resets the core. |
+| Reset core | all | - | Resets the core. |
+| System | GBGBC | Auto | Selects the hardware: Game Boy, Super Game Boy, Game Boy Color or Game Boy Advance. Refer to "Game Boy and Game Boy Color in one core". A change resets the core. |
 | Enable GBA | GBC | Off | Runs the game as on a Game Boy Advance. Some games have more content on a GBA. A change resets the core. |
 | Enable SGB | GB | Off | Runs the game in Super Game Boy mode. A change resets the core. |
-| Mapper Override | GBC, GB | Auto | Selects the mapper for unlicensed cartridges. A change resets the core. |
-| Color Correction | GBC | On | On: the colors look like a real Game Boy Color screen. Off: raw RGB colors. |
-| Margin | GBC, GB | Off | Adds a margin around the image: Off, White, Grey or Black. The image is 8x instead of 10x. |
-| Enable Border | GB | On | Shows the Super Game Boy border. |
-| Custom Palette | GB | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
-| Enable Rumble | GBC, GB | On | Uses the rumble motor for games that support it. |
+| Mapper Override | all | Auto | Selects the mapper for unlicensed cartridges. A change resets the core. |
+| Color Correction | GBC, GBGBC | On | On: the colors look like a real Game Boy Color screen. Off: raw RGB colors. |
+| Margin | all | Off | Adds a margin around the image: Off, White, Grey, Black, White + Grey or White + Black. The image is 8x instead of 10x. |
+| Enable Border | GB, GBGBC | On | Shows the Super Game Boy border. |
+| Custom Palette | GB, GBGBC | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
+| Enable Rumble | all | On | Uses the rumble motor for games that support it. |
 | Enable FF | GBC, GB | On | Enables fast-forward. |
-| Enable FF Sound | GBC, GB | Off | Plays sound during fast-forward. |
-| No Audio Pops | GBC, GB | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
+| Fast Forward | GBGBC | 4x | Enables fast-forward and selects the speed: Off, 2x, 4x or Max. |
+| Enable FF Sound | all | Off | Plays sound during fast-forward. |
+| No Audio Pops | all | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
 | FF Speed | GBC, GB | 4x | Selects the fast-forward speed: 2x, 4x or Max. |
-| Autofire | GBC, GB | Off | Repeats the selected buttons when you hold them: Off, A, B or A + B. |
-| Ultrasonic Filter | GBC, GB | On | Removes static from channels that a game sets to an ultrasonic frequency. |
+| Autofire | all | Off | Repeats the selected buttons when you hold them: Off, A, B or A + B. |
+| Ultrasonic Filter | all | On | Removes static from channels that a game sets to an ultrasonic frequency. |
 
 ## Build the core
 
@@ -157,7 +199,7 @@ You need:
 * The Quartus Prime Lite 21.1.1 image `ghcr.io/drizzt/quartus`
 
 On a Mac with Apple silicon, Docker runs this image with x86 emulation.
-Each core has its own bitstream. Build the GBC core and the GB core separately.
+Each core has its own bitstream. Build the GBC core, the GB core and the GBGBC core separately.
 Each build takes approximately 5 minutes.
 
 **CAUTION:** Do not use the full flow (`quartus_sh --flow compile`) with emulation. The project uses all processors. With emulation, parallel synthesis can stop and not continue. Use the procedure that follows.
@@ -206,13 +248,21 @@ Each build takes approximately 5 minutes.
 
    **CAUTION:** Do not put the GBC bitstream in the GB core. The GB core does not operate with the GBC bitstream.
 
-8. Quartus changes `src/ap_core.qsf` and `src/apf/build_id.mif`. Do not commit these changes. Discard them:
+8. Compile the GBGBC core. Use the command in step 2, but change the `quartus_map` line to this line:
+
+   ```sh
+   quartus_map --parallel=1 --verilog_macro="isgbc=2" ap_core -c ap_core
+   ```
+
+   Do step 3 again. Then reverse the bit order as in step 4, and write the result to `pkg/gbgbc/Cores/groucho.GBGBC/gbgbc.rbf_r`.
+
+9. Quartus changes `src/ap_core.qsf` and `src/apf/build_id.mif`. Do not commit these changes. Discard them:
 
    ```sh
    git checkout -- src/ap_core.qsf src/apf/build_id.mif
    ```
 
-9. The packages are the folders `pkg/gbc` and `pkg/gb`.
+10. The packages are the folders `pkg/gbc`, `pkg/gb` and `pkg/gbgbc`.
 
 ## Features
 
@@ -236,6 +286,7 @@ Report problems in the issues of this repository.
 * Analogue Pocket port: budude2
 * Mapper Override, FF Speed, Autofire, the tear repair and the link-cable repair: arzacore
 * Margin idea: u/blickblocks
+* GB/GBC combined core: method from OngoGablogian
 * Ultrasonic Filter, Margin, the frame alignment repair and this fork: groucho
 
 The license is the GNU General Public License, version 3. Refer to [LICENSE](LICENSE).

@@ -1,0 +1,266 @@
+{
+  "interact": {
+    "magic": "APF_VER_1",
+    "variables": [
+      {
+        "name": "Reset core",
+        "id": 10,
+        "type": "action",
+        "enabled": true,
+        "address": "0xF0000000",
+        "value": 1
+      },
+      {
+        "name": "System",
+        "id": 1020,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF1000000",
+        "mask": "0xFFFFFFCC",
+        "defaultval": 0,
+        "options": [
+          {
+            "name": "Auto",
+            "value": "0x00"
+          },
+          {
+            "name": "Auto + SGB",
+            "value": "0x01"
+          },
+          {
+            "name": "Auto + GBA",
+            "value": "0x02"
+          },
+          {
+            "name": "Auto + SGB + GBA",
+            "value": "0x03"
+          },
+          {
+            "name": "Game Boy",
+            "value": "0x10"
+          },
+          {
+            "name": "Super Game Boy",
+            "value": "0x11"
+          },
+          {
+            "name": "Game Boy Color",
+            "value": "0x20"
+          },
+          {
+            "name": "Game Boy Advance",
+            "value": "0x22"
+          }
+        ]
+      },
+      {
+        "name": "Mapper Override",
+        "id": 1007,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF1000000",
+        "mask": "0xFFFFFFF3",
+        "defaultval": 0,
+        "options": [
+          {
+            "name": "Auto",
+            "value": "0x00"
+          },
+          {
+            "name": "Wisdom Tree",
+            "value": "0x04"
+          },
+          {
+            "name": "Mani161",
+            "value": "0x08"
+          }
+        ]
+      },
+      {
+        "name": "Enable Border",
+        "id": 1001,
+        "type": "check",
+        "persist": true,
+        "enabled": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFFEF",
+        "defaultval": "0x00000010",
+        "value": "0x00000010"
+      },
+      {
+        "name": "Custom Palette",
+        "id": 1002,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFF9F",
+        "defaultval": 1,
+        "options": [
+          {
+            "name": "Off",
+            "value": "0x00"
+          },
+          {
+            "name": "Auto",
+            "value": "0x20"
+          },
+          {
+            "name": "Force",
+            "value": "0x60"
+          }
+        ]
+      },
+      {
+        "name": "Color Correction",
+        "id": 1015,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFFFD",
+        "defaultval": "0x00000002",
+        "value": "0x00000002"
+      },
+      {
+        "name": "Margin",
+        "id": 1019,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFF1FFF",
+        "defaultval": 0,
+        "options": [
+          {
+            "name": "Off",
+            "value": "0x0000"
+          },
+          {
+            "name": "White",
+            "value": "0x2000"
+          },
+          {
+            "name": "Grey",
+            "value": "0x4000"
+          },
+          {
+            "name": "Black",
+            "value": "0x6000"
+          },
+          {
+            "name": "White + Grey",
+            "value": "0xC000"
+          },
+          {
+            "name": "White + Black",
+            "value": "0xE000"
+          }
+        ]
+      },
+      {
+        "name": "Enable Rumble",
+        "id": 1003,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFFFE",
+        "defaultval": "0x00000001",
+        "value": "0x00000001"
+      },
+      {
+        "name": "Fast Forward",
+        "id": 1021,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFCF7",
+        "defaultval": 2,
+        "options": [
+          {
+            "name": "Off",
+            "value": "0x000"
+          },
+          {
+            "name": "2x",
+            "value": "0x008"
+          },
+          {
+            "name": "4x",
+            "value": "0x108"
+          },
+          {
+            "name": "Max",
+            "value": "0x208"
+          }
+        ]
+      },
+      {
+        "name": "Enable FF Sound",
+        "id": 1005,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "defaultval": 0,
+        "mask": "0xFFFFFFFB",
+        "value": "0x00000004"
+      },
+      {
+        "name": "No Audio Pops",
+        "id": 1006,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFFF7F",
+        "defaultval": "0x00000080",
+        "value": "0x00000080"
+      },
+      {
+        "name": "Autofire",
+        "id": 1018,
+        "type": "list",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFF3FF",
+        "defaultval": 0,
+        "options": [
+          {
+            "name": "Off",
+            "value": "0x000"
+          },
+          {
+            "name": "A",
+            "value": "0x400"
+          },
+          {
+            "name": "B",
+            "value": "0x800"
+          },
+          {
+            "name": "A + B",
+            "value": "0xC00"
+          }
+        ]
+      },
+      {
+        "name": "Ultrasonic Filter",
+        "id": 1016,
+        "type": "check",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF2000000",
+        "mask": "0xFFFFEFFF",
+        "defaultval": "0x00001000",
+        "value": "0x00001000"
+      }
+    ],
+    "messages": []
+  }
+}

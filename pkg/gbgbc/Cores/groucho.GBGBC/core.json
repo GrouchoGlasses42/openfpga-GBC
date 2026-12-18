@@ -1,0 +1,37 @@
+{
+  "core": {
+    "magic": "APF_VER_1",
+    "metadata": {
+      "platform_ids": [
+        "gb",
+        "gbc"
+      ],
+      "shortname": "GBGBC",
+      "description": "Game Boy and Game Boy Color",
+      "author": "groucho",
+      "url": "https://github.com/GrouchoGlasses42/openfpga-GBC",
+      "version": "1.7.0",
+      "date_release": "2026-12-18"
+    },
+    "framework": {
+      "target_product": "Analogue Pocket",
+      "version_required": "1.1",
+      "sleep_supported": true,
+      "dock": {
+        "supported": true,
+        "analog_output": false
+      },
+      "hardware": {
+        "link_port": true,
+        "cartridge_adapter": "0x41000000"
+      }
+    },
+    "cores": [
+      {
+        "name": "default",
+        "id": 0,
+        "filename": "gbgbc.rbf_r"
+      }
+    ]
+  }
+}

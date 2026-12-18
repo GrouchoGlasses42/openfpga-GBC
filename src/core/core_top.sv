@@ -1,7 +1,10 @@
 `default_nettype none
 
-// 1 = GBC core (groucho.GBC), 0 = GB core (groucho.GB). The two cores need
-// separate bitstreams. Build the GB core with: quartus_map --verilog_macro="isgbc=0"
+// Core type, one bitstream each:
+//   1 = GBC core (groucho.GBC), default
+//   0 = GB core (groucho.GB):          quartus_map --verilog_macro="isgbc=0"
+//   2 = GB/GBC core (groucho.GBGBC):   quartus_map --verilog_macro="isgbc=2"
+//       The System setting selects GB or GBC hardware while the core is in reset.
 `ifndef isgbc
 `define isgbc 1
 `endif
@@ -521,13 +524,15 @@ logic [1:0] mapper_sel_top; // #55: Wisdom Tree / Mani161 mapper override select
 logic [1:0] ff_speed;       // #2: fast-forward speed: 00=2x, 01=4x (default), 1x=Max
 logic       af_a_en, af_b_en; // #4: autofire A / autofire B enables
 logic       ultrasonic_filter; // replace >20 kHz channel tones with their average level
-logic [1:0] margin_mode;       // LCD margin: 200x180 frame, 8x scale. 0 off, 1 white, 2 grey, 3 black
+logic [2:0] margin_mode;       // LCD margin: 200x180 frame, 8x scale. [1:0] 0 off, 1 white, 2 grey, 3 black; [2] white inner ring
+logic [1:0] sys_type;          // GBGBC core only: 0 = Auto, 1 = Game Boy, 2 = Game Boy Color
 
 always_comb begin
   // These settings trigger a reset
   sgb_en         = boot_settings_s[0];
   gba_en         = boot_settings_s[1];
   mapper_sel_top = boot_settings_s[3:2]; // #55: bits[3:2] select mapper override (0=auto, 1=WisdomTree, 2=Mani161)
+  sys_type       = boot_settings_s[5:4]; // GBGBC core only: System 0 = Auto, 1 = Game Boy, 2 = Game Boy Color
 
   // These settings don't
   rumble_en      = run_settings_s[0];
@@ -541,7 +546,7 @@ always_comb begin
   af_a_en        = run_settings_s[10];   // #4: bit[10] enables autofire on button A
   af_b_en        = run_settings_s[11];   // #4: bit[11] enables autofire on button B
   ultrasonic_filter = run_settings_s[12]; // bit[12]: 1 = Ultrasonic Filter On (default), 0 = Off
-  margin_mode    = run_settings_s[14:13]; // bits[14:13]: Margin 0 = Off, 1 = White, 2 = Grey, 3 = Black
+  margin_mode    = run_settings_s[15:13]; // bits[15:13]: Margin [1:0] 0 Off, 1 White, 2 Grey, 3 Black; [2] white inner ring
 end
 
 mf_pllbase mp1
@@ -730,7 +735,9 @@ always_comb begin
   boot_download  = cgb_boot_download | dmg_boot_download | sgb_boot_download;
 end
 
-reg isGBC = `isgbc;
+localparam int CORE_TYPE = `isgbc;
+// Fixed for the GB and GBC cores. The GBGBC core sets it while in reset (below).
+reg isGBC = (CORE_TYPE != 0);
 
 wire backend_cart_rd = ~cart_physical_mode & cart_rd;
 wire backend_cart_wr = ~cart_physical_mode & cart_wr;
@@ -964,6 +971,36 @@ wire lcd_vsync;
 wire DMA_on;
 
 wire reset = (~reset_n_s | (external_reset_s & loading_done) | cart_download | boot_download);
+
+// GBGBC core: System selection. Based on OngoGablogian/openfpga-GBC.
+//   Auto: follows the cart header's CGB flag (0x143 bit 7). With a physical
+//         cartridge there is no downloaded header, so Auto runs GBC hardware,
+//         which plays both GB and GBC carts, like a real Game Boy Color.
+//   Game Boy / Game Boy Color: forced.
+// isGBC only changes while the Game Boy is held in reset: on a cart load,
+// after the System setting is written (writes to 0xF1000000 reset the core),
+// or for a few cycles after the cartridge-adapter mode changes.
+reg  cart_physical_mode_prev = 1'b0;
+reg  [3:0] adapter_reset_cnt = 4'd0;
+wire adapter_reset = (CORE_TYPE == 2) & |adapter_reset_cnt;
+wire gb_reset      = reset | ~loading_done | adapter_reset;
+
+always_ff @(posedge clk_sys) begin
+  if (CORE_TYPE == 2) begin
+    cart_physical_mode_prev <= cart_physical_mode;
+    if (cart_physical_mode != cart_physical_mode_prev)
+      adapter_reset_cnt <= 4'hF;
+    else if (adapter_reset)
+      adapter_reset_cnt <= adapter_reset_cnt - 4'd1;
+
+    if (gb_reset) begin
+      if (sys_type == 2'd0)
+        isGBC <= cart_physical_mode ? 1'b1 : isGBC_game;
+      else
+        isGBC <= (sys_type == 2'd2);
+    end
+  end
+end
 wire speed;
 
 wire [15:0] GB_AUDIO_L;
@@ -987,7 +1024,7 @@ end
 // the gameboy itself
 gb gb
 (
-  .reset                  ( reset | ~loading_done   ),
+  .reset                  ( gb_reset                ),
   
   .clk_sys                ( clk_sys                 ),
   .ce                     ( ce_cpu                  ),   // the whole gameboy runs on 4mhnz
@@ -1133,7 +1170,7 @@ lcd lcd
 
   .sgb_border_pix ( sgb_border_pix          ),
   .sgb_pal_en     ( sgb_pal_en              ),
-  .sgb_en         ( sgb_border_en & sgb_en  ),
+  .sgb_en         ( sgb_border_en & sgb_en & ~isGBC ),
   .sgb_freeze     ( sgb_lcd_freeze          ),
   .margin_mode    ( margin_mode             ),
   .ff_on          ( ff_on                   ),
@@ -1191,7 +1228,7 @@ wire [7:0] joystick_0_af = {
 };
 
 sgb sgb (
-  .reset              ( reset | ~loading_done         ),
+  .reset              ( gb_reset                      ),
   .clk_sys            ( clk_sys                       ),
   .ce                 ( ce_cpu                        ),
 
@@ -1297,16 +1334,17 @@ wire [7:0] lum;
 assign lum = (21 * video_rgb_reg[23:16] + 72 * video_rgb_reg[15:8] + 7 * video_rgb_reg[7:0]) / 100;
 
 // Scaler slots (video.json): GBC 0 = 160x144, 1 = 200x180 (margin)
+//                            GBGBC: same as GB
 //                            GB  0 = 160x144, 1 = 256x224 (SGB border), 2 = 200x180 (margin)
-localparam [10:0] MARGIN_SLOT = `isgbc ? 11'd1 : 11'd2;
+localparam [10:0] MARGIN_SLOT = (CORE_TYPE == 1) ? 11'd1 : 11'd2;
 
 always_comb begin
   if(~video_de_reg) begin
-    if(sgb_border_en & sgb_en) begin
+    if(sgb_border_en & sgb_en & ~isGBC) begin
       video_rgb[23:13] = 1;
       video_rgb[12:3]  = 0;
       video_rgb[2:0]   = 0;
-    end else if(|margin_mode) begin
+    end else if(|margin_mode[1:0]) begin
       video_rgb[23:13] = MARGIN_SLOT;
       video_rgb[12:3]  = 0;
       video_rgb[2:0]   = 0;
