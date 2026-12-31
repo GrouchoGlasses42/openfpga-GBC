@@ -173,53 +173,71 @@
       },
       {
         "name": "Fast Forward",
-        "id": 1021,
+        "id": 1023,
         "type": "list",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
-        "mask": "0xFFFFFCF7",
+        "mask": "0xFFFFFCF3",
         "defaultval": 2,
         "options": [
           {
             "name": "Off",
-            "value": "0x000"
+            "value": "0x00000000"
           },
           {
             "name": "2x",
-            "value": "0x008"
+            "value": "0x00000008"
           },
           {
             "name": "4x",
-            "value": "0x108"
+            "value": "0x00000108"
           },
           {
             "name": "Max",
-            "value": "0x208"
+            "value": "0x00000208"
+          },
+          {
+            "name": "2x + Sound",
+            "value": "0x0000000C"
+          },
+          {
+            "name": "4x + Sound",
+            "value": "0x0000010C"
+          },
+          {
+            "name": "Max + Sound",
+            "value": "0x0000020C"
           }
         ]
       },
       {
-        "name": "Enable FF Sound",
-        "id": 1005,
-        "type": "check",
+        "name": "Audio Filters",
+        "id": 1024,
+        "type": "list",
         "enabled": true,
         "persist": true,
         "address": "0xF2000000",
-        "defaultval": 0,
-        "mask": "0xFFFFFFFB",
-        "value": "0x00000004"
-      },
-      {
-        "name": "No Audio Pops",
-        "id": 1006,
-        "type": "check",
-        "enabled": true,
-        "persist": true,
-        "address": "0xF2000000",
-        "mask": "0xFFFFFF7F",
-        "defaultval": "0x00000080",
-        "value": "0x00000080"
+        "mask": "0xFFFFEF7F",
+        "defaultval": 3,
+        "options": [
+          {
+            "name": "Off",
+            "value": "0x00000000"
+          },
+          {
+            "name": "No Pops",
+            "value": "0x00000080"
+          },
+          {
+            "name": "Ultrasonic",
+            "value": "0x00001000"
+          },
+          {
+            "name": "No Pops + Ultrasonic",
+            "value": "0x00001080"
+          }
+        ]
       },
       {
         "name": "Autofire",
@@ -250,15 +268,20 @@
         ]
       },
       {
-        "name": "Ultrasonic Filter",
-        "id": 1016,
-        "type": "check",
+        "name": "Tilt Sensitivity %",
+        "id": 1022,
+        "type": "slider_u32",
         "enabled": true,
         "persist": true,
-        "address": "0xF2000000",
-        "mask": "0xFFFFEFFF",
-        "defaultval": "0x00001000",
-        "value": "0x00001000"
+        "address": "0xF3000000",
+        "defaultval": 100,
+        "graphical": {
+          "signed": false,
+          "min": 0,
+          "max": 200,
+          "adjust_small": 5,
+          "adjust_large": 25
+        }
       }
     ],
     "messages": []

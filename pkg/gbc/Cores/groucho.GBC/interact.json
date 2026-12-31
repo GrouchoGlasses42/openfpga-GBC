@@ -198,6 +198,22 @@
         "mask": "0xFFFFEFFF",
         "defaultval": "0x00001000",
         "value": "0x00001000"
+      },
+      {
+        "name": "Tilt Sensitivity %",
+        "id": 1022,
+        "type": "slider_u32",
+        "enabled": true,
+        "persist": true,
+        "address": "0xF3000000",
+        "defaultval": 100,
+        "graphical": {
+          "signed": false,
+          "min": 0,
+          "max": 200,
+          "adjust_small": 5,
+          "adjust_large": 25
+        }
       }
     ],
     "messages": []

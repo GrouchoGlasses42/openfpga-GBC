@@ -129,12 +129,28 @@ With a cartridge in the cartridge adapter, Auto uses the Game Boy Color hardware
 The Pocket shows a maximum of 13 menu entries for this core. For this reason, the menu of this core is different:
 
 * **System** replaces **Enable SGB** and **Enable GBA**.
-* **Fast Forward** (Off, 2x, 4x or Max) replaces **Enable FF** and **FF Speed**.
+* **Fast Forward** (Off, 2x, 4x or Max, without or with sound) replaces **Enable FF**, **FF Speed** and **Enable FF Sound**.
+* **Audio Filters** replaces **No Audio Pops** and **Ultrasonic Filter**.
 
 The core has all the settings of the GB core and the GBC core.
 All its files are in `/Assets/gb/common`: the Game Boy and Game Boy Color games and the three BIOS files. Its saves are in `/Saves/gb/common`.
 
-### 5. Changes from arzacore
+### 5. Tilt sensor for Kirby Tilt 'n' Tumble (new)
+
+The original cartridge of Kirby Tilt 'n' Tumble has a tilt sensor.
+With an EverDrive GBA PRO in the cartridge slot, the GBC core and the GBGBC core use the tilt sensor of the EverDrive.
+The game starts from the SD card.
+
+To use the sensor:
+
+1. Get `pocketsensor.gba` from [PocketSensor](https://github.com/GrouchoGlasses42/PocketSensor).
+2. Copy it to the root of the EverDrive microSD card. Do not change its name.
+3. Set the Pocket to off, and put the EverDrive in the cartridge slot.
+4. Set the Pocket to on, and start the game from the SD card. Do not use Play Cartridge.
+
+Menu setting: **Tilt Sensitivity %**. Default: **100**, which is equal to the original cartridge. At 0, the core does not use the sensor.
+
+### 6. Changes from arzacore
 
 These changes come from [arzacore](https://github.com/arzafran/arzacore):
 
@@ -184,12 +200,14 @@ All the BIOS files of a core are necessary. If a BIOS file is missing, the Pocke
 | Custom Palette | GB, GBGBC | Auto | Selects when the core uses a custom palette: Off, Auto or Force. |
 | Enable Rumble | all | On | Uses the rumble motor for games that support it. |
 | Enable FF | GBC, GB | On | Enables fast-forward. |
-| Fast Forward | GBGBC | 4x | Enables fast-forward and selects the speed: Off, 2x, 4x or Max. |
-| Enable FF Sound | all | Off | Plays sound during fast-forward. |
-| No Audio Pops | all | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
+| Fast Forward | GBGBC | 4x | Enables fast-forward, and selects the speed and the sound: Off, 2x, 4x, Max, 2x + Sound, 4x + Sound or Max + Sound. |
+| Enable FF Sound | GBC, GB | Off | Plays sound during fast-forward. |
+| No Audio Pops | GBC, GB | On | Prevents a pop when a game turns a channel on or off. Some sounds can be less accurate. |
 | FF Speed | GBC, GB | 4x | Selects the fast-forward speed: 2x, 4x or Max. |
 | Autofire | all | Off | Repeats the selected buttons when you hold them: Off, A, B or A + B. |
-| Ultrasonic Filter | all | On | Removes static from channels that a game sets to an ultrasonic frequency. |
+| Ultrasonic Filter | GBC, GB | On | Removes static from channels that a game sets to an ultrasonic frequency. |
+| Audio Filters | GBGBC | No Pops + Ultrasonic | Selects the functions of No Audio Pops and Ultrasonic Filter: Off, No Pops, Ultrasonic or No Pops + Ultrasonic. |
+| Tilt Sensitivity % | GBC, GBGBC | 100 | Sets the sensitivity of the EverDrive GBA PRO tilt sensor: 0 (sensor off) to 200. |
 
 ## Build the core
 
@@ -248,11 +266,14 @@ Each build takes approximately 5 minutes.
 
    **CAUTION:** Do not put the GBC bitstream in the GB core. The GB core does not operate with the GBC bitstream.
 
-8. Compile the GBGBC core. Use the command in step 2, but change the `quartus_map` line to this line:
+8. Compile the GBGBC core. Use the command in step 2, but change the `quartus_map` line and the `quartus_fit` line to these lines:
 
    ```sh
    quartus_map --parallel=1 --verilog_macro="isgbc=2" ap_core -c ap_core
+   quartus_fit --parallel=4 --seed=2 ap_core -c ap_core
    ```
+
+   **NOTE:** With the default seed, version 1.8.0 of this core does not meet the timing.
 
    Do step 3 again. Then reverse the bit order as in step 4, and write the result to `pkg/gbgbc/Cores/groucho.GBGBC/gbgbc.rbf_r`.
 
@@ -287,6 +308,7 @@ Report problems in the issues of this repository.
 * Mapper Override, FF Speed, Autofire, the tear repair and the link-cable repair: arzacore
 * Margin idea: u/blickblocks
 * GB/GBC combined core: method from OngoGablogian
-* Ultrasonic Filter, Margin, the frame alignment repair and this fork: groucho
+* Launch commands of the EverDrive GBA PRO: [krikzz/gba-pro-pub](https://github.com/krikzz/gba-pro-pub) (MIT)
+* Ultrasonic Filter, Margin, the tilt sensor, the frame alignment repair and this fork: groucho
 
 The license is the GNU General Public License, version 3. Refer to [LICENSE](LICENSE).
