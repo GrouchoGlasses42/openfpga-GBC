@@ -79,6 +79,7 @@ With an EverDrive GBA PRO in the cartridge slot, its tilt sensor is used instead
 put `pocketsensor.gba` from [PocketSensor](https://github.com/GrouchoGlasses42/PocketSensor) in the root of the
 EverDrive's microSD card, and start the game from the Pocket's SD card. **Tilt Sensitivity %** (GBC) goes from
 25 to 200, 100 (default) is like the original cartridge; 0 switches the sensor off and keeps the stick and D-pad.
+With a docked controller the sensor is not used: the stick or the D-pad tilts, as above.
 
 ### Super Game Boy extra buttons (GB)
 With **Enable SGB** on, a game that asks the Super Game Boy for several joypads and has no second

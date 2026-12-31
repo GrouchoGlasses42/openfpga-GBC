@@ -9,7 +9,7 @@ GBC Plus (`florianalber.GBCPlus`) and GB Plus (`florianalber.GBPlus`) are built 
 - An erased cartridge save (every byte the same) is no longer backed up, so it cannot replace a good copy.
 
 ### GBC Plus
-- Tilt for Kirby Tilt 'n' Tumble from the sensor of an EverDrive GBA PRO in the cartridge slot, with the setting "Tilt Sensitivity %". Without one, the stick and the D-pad tilt as before. Needs `pocketsensor.gba` on the EverDrive's microSD card. From GrouchoGlasses42 ([PocketSensor](https://github.com/GrouchoGlasses42/PocketSensor)).
+- Tilt for Kirby Tilt 'n' Tumble from the sensor of an EverDrive GBA PRO in the cartridge slot, with the setting "Tilt Sensitivity %". Without one, or with a docked controller, the stick and the D-pad tilt as before. Needs `pocketsensor.gba` on the EverDrive's microSD card. From GrouchoGlasses42 ([PocketSensor](https://github.com/GrouchoGlasses42/PocketSensor)).
 
 ## v1.4.0
 

@@ -1295,11 +1295,13 @@ mbc7_tilt tilt_map (
   .accel_y ( edb_accel_y )
 );
 
-// The sensor takes over from the stick and the D-pad once it answers
+// The sensor takes over from the D-pad once it answers, but only in the hand: with a
+// docked controller (type 2 and up) the Pocket does not move, so the stick or D-pad tilts.
+wire         edb_tilt_use = edb_tilt_valid_s & (cont1_key_s[31:28] < 4'h2);
 logic [15:0] mbc7_accel_x, mbc7_accel_y;
 always_ff @(posedge clk_sys) begin
-  mbc7_accel_x <= edb_tilt_valid_s ? edb_accel_x : 16'h81D0 - {{8{tilt_x[7]}}, tilt_x};
-  mbc7_accel_y <= edb_tilt_valid_s ? edb_accel_y : 16'h81D0 - {{8{tilt_y[7]}}, tilt_y};
+  mbc7_accel_x <= edb_tilt_use ? edb_accel_x : 16'h81D0 - {{8{tilt_x[7]}}, tilt_x};
+  mbc7_accel_y <= edb_tilt_use ? edb_accel_y : 16'h81D0 - {{8{tilt_y[7]}}, tilt_y};
 end
 
 assign cart_tran_bank3     = edb_own     ? (edb_ad_oe ? edb_ad_out[7:0] : 8'hzz)
