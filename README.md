@@ -75,6 +75,11 @@ For MBC7 games from the SD card, the left stick of a docked controller with anal
 game; otherwise the D-pad does (smoothly, full tilt after about 0.2 s). A real Kirby Tilt 'n' Tumble
 cartridge uses its own sensor.
 
+With an EverDrive GBA PRO in the cartridge slot, its tilt sensor is used instead: tilt the Pocket. For this,
+put `pocketsensor.gba` from [PocketSensor](https://github.com/GrouchoGlasses42/PocketSensor) in the root of the
+EverDrive's microSD card, and start the game from the Pocket's SD card. **Tilt Sensitivity %** (GBC) goes from
+25 to 200, 100 (default) is like the original cartridge; 0 switches the sensor off and keeps the stick and D-pad.
+
 ### Super Game Boy extra buttons (GB)
 With **Enable SGB** on, a game that asks the Super Game Boy for several joypads and has no second
 controller gets X, Y, L, R as A, B, Left, Right of joypad 2, as the SNES does for the
